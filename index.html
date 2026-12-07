@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>IWANNABANGKOK© Receipt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a clean shop receipt, calm and exact
+   IDEA: the paper slip from the till, on a phone
+   PICTURE: the slip itself, full width on mobile
+   COLOUR and TYPE: black ink on white paper, Sarabun
+   LAYOUT: one column, max 420px, centred */
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#ededed;color:#111;font:15px/1.5 Sarabun,system-ui,sans-serif;padding:20px 12px 40px}
+.slip{max-width:420px;margin:0 auto;background:#fff;padding:26px 22px 22px;box-shadow:0 1px 0 #ccc,0 12px 30px rgba(0,0,0,.08);position:relative}
+.slip::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:radial-gradient(circle at 6px 0,#fff 6px,transparent 6.5px) 0 0/12px 10px repeat-x}
+h1{margin:0;font-size:22px;letter-spacing:.02em;text-align:center}
+.c{text-align:center;color:#555;font-size:13px}
+hr{border:0;border-top:1px dashed #999;margin:14px 0}
+.r{display:flex;justify-content:space-between;gap:12px}
+.r span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.it{margin-bottom:8px}.it .n{font-weight:600}.it .m{color:#555;font-size:13px}
+.tot{font-size:20px;font-weight:700}
+.ty{text-align:center;margin-top:14px}
+.err{max-width:420px;margin:40px auto;text-align:center;color:#555}
+.note{max-width:420px;margin:26px auto 0;text-align:center;color:#777;font-size:12px}
+</style>
+</head>
+<body>
+<div id="out"><p class="err">กำลังเปิดใบเสร็จ… · Opening receipt…</p></div>
+<p class="note">Screenshot this page to keep your receipt. · บันทึกภาพหน้าจอเพื่อเก็บใบเสร็จ</p>
+<script>
+{
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const m=n=>(Math.round(Number(n||0)*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const PAY={cash:'Cash · เงินสด',transfer:'Transfer / QR · โอน',card:'Card · บัตร'};
+const SHOP={voco:'voco Bangkok Surawong, B1',silom:'Silom'};
+async function decode(h){const b=atob(h.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(h.length/4)*4,'='));const u=Uint8Array.from(b,c=>c.charCodeAt(0));
+ const s=new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return JSON.parse(await new Response(s).text())}
+(async()=>{const out=document.getElementById('out');const h=location.hash.replace(/^#d=/,'').replace(/^#/,'');
+ if(!h){out.innerHTML='<p class="err">No receipt in this link. · ไม่พบข้อมูลใบเสร็จ</p>';return}
+ try{const d=await decode(h);const dt=new Date(Number(d.t)||Date.now());
+  out.innerHTML=`<div class="slip"><h1>IWANNABANGKOK©</h1><div class="c">${esc(SHOP[d.w]||'')}<br>บริษัท ไอ วอนนา แบงคอค จำกัด · Tel 088-782-4151</div><hr>
+  <div class="r"><span>Receipt · ใบเสร็จรับเงิน</span><span>${esc(d.n)}</span></div><div class="r"><span>Date · วันที่</span><span>${esc(dt.toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}))}</span></div><hr>
+  ${(d.i||[]).map(i=>`<div class="it"><div class="n">${esc(i[0])}${i[1]?' · '+esc(i[1]):''}</div><div class="r m"><span>${Number(i[2])} × ${m(i[3])}${Number(i[4])?' − '+m(i[4]):''}</span><span>${m(Number(i[3])*Number(i[2])-Number(i[4]||0))}</span></div></div>`).join('')}<hr>
+  ${Number(d.x)?`<div class="r"><span>Subtotal · รวม</span><span>${m(d.s)}</span></div><div class="r"><span>Discount · ส่วนลด</span><span>−${m(d.x)}</span></div>`:''}
+  <div class="r tot"><span>TOTAL · ยอดสุทธิ</span><span>${m(d.T)} ฿</span></div>
+  <div class="r"><span>${esc(PAY[d.m]||d.m||'')}</span><span>${d.m==='cash'?m(d.r):''}</span></div>${d.m==='cash'?`<div class="r"><span>Change · เงินทอน</span><span>${m(d.c)}</span></div>`:''}<hr>
+  <div class="ty">Thank you · ขอบคุณครับ<br><span class="c">iwannabangkok.com</span></div></div>`;
+  document.title='Receipt '+d.n}
+ catch(e){out.innerHTML='<p class="err">This receipt link could not be read. · ลิงก์ใบเสร็จไม่ถูกต้อง</p>'}})();
+}
+</script>
+</body>
+</html>
